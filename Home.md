@@ -14,20 +14,20 @@ Only Linux on x86_64 is officially supported. To build the server, follow the in
     $ mkdir build-release
     $ cd build-release
     ```
-inside the source directory.
+    inside the source directory.
 
 3. This project uses Cmake to configure itself. Make sure that the 'python-config' is visible in the build environment, as it is used to locate the python libraries. Assuming that the build location was created as above, a default configuration can be prepared by typing
 
     ```sh
     $ cmake ..
     ```
-Given no additional options, a minimal single-threaded version will be built. To enable the experimental multithreading,
+    Given no additional options, a minimal single-threaded version will be built. To enable the experimental multithreading,
 one can type
 
     ```sh
     $ cmake -DUSE_MT=ON ..
     ```
-Note that the multithreading currently brings little to no benefit due to only one supported global python context.
+    Note that the multithreading currently brings little to no benefit due to only one supported global python context.
 
 4. Build the project by typing
 
