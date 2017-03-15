@@ -4,6 +4,7 @@ Only Linux on x86_64 is officially supported. To build the server, follow the in
 1. Install or build the required dependencies:
 
 	- python 3.5 (or more recent)
+	- boost
 	- intel-tbb (tbb, tbbmalloc)
 	- cmake
 
