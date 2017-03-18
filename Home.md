@@ -106,6 +106,8 @@ To run the server with a specific configuration, type
 $ ./tighttpd <config.py>
 ```
 
+Changes in the config require the server to be restarted.
+
 ## Examples
 Minimal server setup, serving html pages and images. Directory listing will be enabled for /files/* URI. Dot segments and encoding are automatically parsed before any configuration.
 
