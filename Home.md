@@ -85,6 +85,7 @@ name | str,*rw* | Name of the service given in automatically generated pages. | 
 root | str,*rw* | www root directory corresponding the '/' location. | *cwd*
 resource | str,*rw* | Path to the requested resource, relative to root directory. May be altered for silent redirects. | `client defined`
 mimetype | str,*rw* | Mimetype that will be given to the client. | application/octet-stream
+deny | bool,*rw* | Deny the access (HTTP 403) | False
 cgi | bool,*rw* | If enabled, a separately defined CGI binary will be executed for this particular request. | False
 cgibin | str,*rw* | Name of the CGI/1.1 binary. | `undefined`
 cgiarg | str,*rw* | Arguments to be provided for the CGI binary. This may include the name of the resource, if necessary. At the very least the name of the executable should be included. | `undefined`
