@@ -4,7 +4,7 @@ Only Linux on x86_64 is officially supported. To build the server, follow the in
 1. Install or build the required dependencies:
 
 	- python 3.5 (or more recent)
-	- boost
+	- boost-python
 	- intel-tbb (tbb, tbbmalloc)
 	- cmake
 
@@ -16,7 +16,7 @@ Only Linux on x86_64 is officially supported. To build the server, follow the in
     ```
     inside the source directory.
 
-3. This project uses Cmake to configure itself. Make sure that the 'python-config' is visible in the build environment, as it is used to locate the python libraries. Assuming that the build location was created as above, a default configuration can be prepared by typing
+3. This project uses Cmake to configure itself. Assuming that the build location was created as above, a default configuration can be prepared by typing
 
     ```sh
     $ cmake ..
