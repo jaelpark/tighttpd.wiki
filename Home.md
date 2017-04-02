@@ -27,7 +27,13 @@ Only Linux on x86_64 is officially supported. To build the server, follow the in
     $ sudo apt-get install git cmake libboost-python-dev libtbb2 libtbb-dev python3-dev
     ```
 
-2. Create a build directory. For example:
+2. Clone the repository
+
+    ```sh
+    $ git clone https://github.com/jaelpark/tighttpd.git && cd tighttpd
+    ```
+
+3. Create a build directory. For example:
 
     ```sh
     $ mkdir build-release
@@ -35,7 +41,7 @@ Only Linux on x86_64 is officially supported. To build the server, follow the in
     ```
     inside the source directory.
 
-3. This project uses Cmake to configure itself. Assuming that the build location was created as above, a default configuration can be prepared by typing
+4. This project uses Cmake to configure itself. Assuming that the build location was created as above, a default configuration can be prepared by typing
 
     ```sh
     $ cmake ..
@@ -48,7 +54,7 @@ one can type
     ```
     Note that the multithreading currently brings little to no benefit due to only one supported global python context.
 
-4. Build the project by typing
+5. Build the project by typing
 
     ```sh
     $ make -j
