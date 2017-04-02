@@ -6,7 +6,26 @@ Only Linux on x86_64 is officially supported. To build the server, follow the in
 	- python 3.5 (or more recent)
 	- boost-python
 	- intel-tbb (tbb, tbbmalloc)
+	- git
 	- cmake
+
+    **arch**:
+
+    ```sh
+    $ sudo pacman -S git cmake boost intel-tbb
+    ```
+
+    **fedora 25**:
+
+    ```sh
+    $ sudo dnf install gcc-c++ cmake boost boost-python3 boost-python3-devel tbb tbb-devel python3 python3-devel
+    ```
+
+    **ubuntu 16.04 LTS**:
+
+    ```sh
+    $ sudo apt-get install git cmake libboost-python-dev libtbb2 libtbb-dev python3-dev
+    ```
 
 2. Create a build directory. For example:
 
