@@ -30,7 +30,8 @@ Only Linux on x86_64 is officially supported. To build the server, follow the in
 2. Clone the repository
 
     ```sh
-    $ git clone https://github.com/jaelpark/tighttpd.git && cd tighttpd
+    $ git clone https://github.com/jaelpark/tighttpd.git
+    $ cd tighttpd
     ```
 
 3. Create a build directory. For example:
