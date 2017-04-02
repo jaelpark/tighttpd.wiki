@@ -3,7 +3,7 @@ Only Linux on x86_64 is officially supported. To build the server, follow the in
 
 1. Install or build the required dependencies:
 
-	- python 3.5 (or more recent)
+	- python 3.4 (or more recent)
 	- boost-python
 	- intel-tbb (tbb, tbbmalloc)
 	- git
@@ -27,7 +27,7 @@ Only Linux on x86_64 is officially supported. To build the server, follow the in
     $ sudo apt-get install git cmake libboost-python-dev libtbb2 libtbb-dev python3-dev
     ```
 
-2. Clone the repository
+2. Clone the repository:
 
     ```sh
     $ git clone https://github.com/jaelpark/tighttpd.git
@@ -40,7 +40,6 @@ Only Linux on x86_64 is officially supported. To build the server, follow the in
     $ mkdir build-release
     $ cd build-release
     ```
-    inside the source directory.
 
 4. This project uses Cmake to configure itself. Assuming that the build location was created as above, a default configuration can be prepared by typing
 
