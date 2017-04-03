@@ -115,6 +115,7 @@ cgi | bool,*rw* | If enabled, a separately defined CGI binary will be executed f
 cgibin | str,*rw* | Name of the CGI/1.1 binary. | `undefined`
 cgiarg | str,*rw* | Arguments to be provided for the CGI binary. This may include the name of the resource, if necessary. At the very least the name of the executable should be included. | `undefined`
 index | bool,*rw* | Locate the index file (index.html etc), if the request URI points to a directory. | False
+indexfile | str,*rw* | Name of the directory index file. Requires compile option USE_CUSTOMDIRINDEX=ON, otherwise a predefined priority list will be used. | index.html
 listing | bool,*rw* | Send directory listing, if no valid index file was found. | False
 host | str,*r* | Host given by the client. | `client defined`
 uri | str,*r* | Original, encoded request URI. | `client defined`
