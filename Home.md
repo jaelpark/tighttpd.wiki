@@ -5,7 +5,7 @@ Only Linux on x86_64 is officially supported. To build the server, follow the in
 
 	- python 3.4 (or more recent)
 	- boost-python
-	- intel-tbb (tbb, tbbmalloc)
+	- intel-tbb
 	- git
 	- cmake
 
@@ -226,7 +226,7 @@ class Client(tighttpd.httpClient):
 
 		name,ext = os.path.splitext(self.resource);
 		if ext == "":
-			self.mimetype = "text/html"; #will be ignored for cgi scripts
+			self.mimetype = "text/html"; #will be ignored for cgi scripts - the script should emit this header
 
 			if os.path.isfile(self.root+self.resource+"/index.php"):
 				self.cgi = True;
@@ -243,7 +243,6 @@ class Server(tighttpd.httpServer):
 	def setup(self):
 		self.port = 8080;
 		self.name = "localhost:"+str(self.port);
-		self.tls = False;
 
 	def accept(self):
 		return Client();
