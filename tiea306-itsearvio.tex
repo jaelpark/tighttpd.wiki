@@ -1,0 +1,171 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[finnish,english]{babel}
+\usepackage[a4paper,left=25mm,right=25mm,top=25mm,bottom=25mm]{geometry}
+%\usepackage{graphicx}
+%\usepackage{float}
+%\usepackage{cite}
+\usepackage{parskip}
+%\usepackage{amsmath}
+%\usepackage{amssymb}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tikz}
+\usepackage{tikz-uml}
+
+\begin{document}
+\selectlanguage{finnish}
+
+\begin{titlepage}
+\begin{flushright}
+	Jasper Parkkila\\
+	jaelpark@student.jyu.fi\\
+	Jyväskylän yliopisto, Fysiikan laitos\\
+\end{flushright}
+\begin{center}
+	\vspace*{35mm}
+	{\huge TIEA306 itsearvio}\\ \vspace{3mm}
+\end{center}
+\vfill{}
+\textbf{Tiivistelmä}\\
+Tietotekniikan ohjelmointityössä toteutettiin HTTP/1.1 palvelinohjelma. Projekti saatiin toteutettua aikataulussa, sekä tavoitteiden mukaisesti. Tuloksen palvelin on kevyt, laajalti konfiguroitavissa, sekä nopeasti ja vakaasti toimiva. Työssä opittiin erityisesti palvelinohjelmistojen suunnittelusta, tarvittavista ratkaisuista sekä eri verkko-ohjelmoinnin rajapintojen käytöstä.
+\vspace*{10mm}
+\end{titlepage}
+
+\tableofcontents
+\pagebreak
+
+\section{Työn tavoitteet}
+Työssä toteutettiin HTTP/1.1-palvelinohjelmisto osana sivuaineopintoja Jyväskylän yliopiston tietotekniikan laitokselle (TIEA306 ohjelmointityö). Työn tarkoituksena on kerätä käytännön kokemusta HTTP-protokollan sekä sokettirajapinnan toiminnasta, tuottaa vapaasti saatavilla oleva palvelintoteutus myös tarvittaessa opetuskäyttöön sekä harjoitella ja kehittyä hyvien ohjelmointikäytäntöjen merkeissä.
+
+\section{Käytännön toteutus}
+Palvelin toteutettiin C++ -kielellä Linux-käyttöjärjestelmille. Kehityksen aikana käytettiin git-versiohallintaa, ja koodi on julkisesti ladattavissa. Projektin konfigurointiin sekä riippuvuuksien paikallistamiseen käytettiin Cmake:a, ja varsinaisena kääntäjänä kehityksen aikana käytössä oli GNU GCC 6.3.x. Muiden kääntäjien yhteensopivuutta ei kokeiltu, mutta hyvin todennäköisesti mikä tahansa C++11 -standardia tukeva kääntäjä on käytettävissä. Mainintoja projektissa käytetyistä kirjastoista sekä muista rajapinnoista tehdään toteutuksen kuvauksen aikana.
+
+Sovelluksen toteutus voidaan karkeasti jakaa viiteen osaan, jotka voidaan vielä jaotella eteenpäin. Toteutukseen kuuluu kaksi verkkokerrosta, sovellusprotokollien tilakone, konfigurointiin käytetyn skriptimottorin hallinta sekä varsinainen HTTP komponentti, johon taas itsessään sisältyy paljon eri järjestelmiä. Yleiskuva eri komponenttien välisistä yhteyksistä osittain lähdekoodin mukaisesti on nähtävissä kuvassa \ref{fig:structure}. Yksityiskohtaisempi kuvaus eri komponenttien rooleista annetaan seuraavaksi.
+
+\tikzumlset{fill package=black!5, fill class=white}
+\begin{figure}[tp!]
+	\centering
+	\resizebox{0.6\textwidth}{!}{
+	\begin{tikzpicture}
+		\begin{umlpackage}{main}
+			\umlsimpleclass[x=-1,y=0,fill=yellow!50]{tbb scheduler}
+			\umlsimpleclass[x=-1,y=-1]{tilakone}
+			\umlsimpleclass[x=-1,y=-2,fill=yellow!50]{epoll}
+			%\umlsimpleclass[x=0,y=-3]{alustus}
+			\umlassoc[geometry=--]{tilakone}{epoll}
+			\umlassoc[geometry=--]{tilakone}{tbb scheduler}
+		\end{umlpackage}
+		\begin{umlpackage}{protocol}
+			\umlsimpleclass[x=6,y=0]{StreamProtocol}
+			\umlsimpleclass[name=req,x=6,y=-1]{request}
+			\umlsimpleclass[name=res,x=6,y=-2.05]{response}
+			\umlsimpleclass[x=6,y=-3.1]{data}
+			\umlsimpleclass[x=6,y=-4.15]{file}
+			\umlsimpleclass[x=6,y=-5.25]{cgi}
+			\umlsimpleclass[x=10,y=0]{ClientProtocol}
+			\umlsimpleclass[name=http,x=10,y=-1]{HTTP}
+			\umlimpl[geometry=-|,anchor1=180,anchor2=195]{request}{StreamProtocol}
+			\umlimpl[geometry=-|,anchor1=180,anchor2=195]{response}{StreamProtocol}
+			\umlimpl[geometry=-|,anchor1=180,anchor2=195]{data}{StreamProtocol}
+			\umlimpl[geometry=-|,anchor1=180,anchor2=195]{file}{StreamProtocol}
+			\umlimpl[geometry=-|,anchor1=180,anchor2=195]{cgi}{StreamProtocol}
+			\umlassoc[geometry=-|-,name=hreq]{HTTP}{request}
+			\umlassoc[geometry=-|-,name=hres]{HTTP}{response}
+			\umlassoc[geometry=-|-,name=hdat]{HTTP}{data}
+			\umlassoc[geometry=-|-,name=hfil]{HTTP}{file}
+			\umlassoc[geometry=-|-]{HTTP}{cgi}
+			\umlimpl[geometry=-|,anchor1=0,anchor2=-15]{HTTP}{ClientProtocol}
+			\umlpoint{hreq-4}
+			\umlpoint{hres-4}
+			\umlpoint{hdat-4}
+			\umlpoint{hfil-4}
+		\end{umlpackage}
+		\begin{umlpackage}{script}
+			\umlsimpleclass[x=-1,y=-6]{ServerInterface}
+			\umlsimpleclass[x=-1,y=-7,fill=yellow!50]{Python}
+			\umlsimpleclass[x=-1,y=-8]{ClientInterface}
+			\umlassoc[geometry=--]{Python}{ServerInterface}
+			\umlassoc[geometry=--]{Python}{ClientInterface}
+			%\umluniassoc[pos=0.95]{tilakone}{epoll}
+		\end{umlpackage}
+		\begin{umlpackage}{communication}
+			\umlsimpleclass[x=4,y=-11]{ServerSocket}
+			\umlsimpleclass[x=7.5,y=-11]{ClientSocket}
+			\umlsimpleclass[x=4,y=-12,fill=yellow!50]{socket}
+			\umlassoc[geometry=--]{ServerSocket}{socket}
+			\umlassoc[geometry=|-]{ClientSocket}{socket}
+		\end{umlpackage}
+
+		\umlassoc[geometry=--,anchor1=-15,anchor2=82]{StreamProtocol}{ClientSocket}
+		\umlassoc[geometry=-|,anchor1=-5,anchor2=150]{tilakone}{ServerSocket}
+
+		\umlassoc[geometry=-|-,anchor1=180,anchor2=5]{StreamProtocol}{tilakone}
+		\umlassoc[geometry=--]{ClientProtocol}{StreamProtocol}
+
+		\umlassoc[geometry=|-,anchor1=-150,anchor2=0]{HTTP}{ServerInterface}
+		\umlassoc[geometry=|-,anchor1=-130,anchor2=0]{HTTP}{ClientInterface}
+	\end{tikzpicture}
+	}
+	\caption{Toteutuksen eri komponenttien väliset suhteet. Kuvassa toinen verkkokerros on yhdistetty HTTP komponentin kanssa samaan pakettiin, antaen tässä yhteensä neljä osaa. Nimetyt laatikot kuvaavat joko yksittäisiä luokkia tai sitten suurempia kokonaisuuksia. Keltaisella värjätyt osat viittaavat ulkoisiin rajapintoihin. Yleisesti käytössä olevat rajapinnat, kuten tiedostojärjestelmä sekä standardikirjastot, ovat jätetty pois. Luokkia voi kohteesta riippuen olla yksi tai useita.}
+	\label{fig:structure}
+\end{figure}
+
+Verkkokoodin totetutuksessa hyödynnetään suoraan käyttöjärjestelmän omaa sokettirajapintaa. Osana työn ensimmäisiä vaiheita kirjoitettiin soketeille yksinkertainen abstraktiokerros, jonka tehtävänä korkeamman tason yksinkertaistamisen lisäksi on tarkastaa mahdollisesti suorituksen aikana ilmenevät virhetilanteet. Asynkroonisen suorituksen sekä useiden samanaikaisten yhteyksien käsittelyn mahdollistamiseksi käytetään vielä erikseen \emph{epoll} IO tapahtumien notifikaatiorajapintaa. Tarkoituksena on sallia jokaisen soketin toiminta ei-blokkaavasti, jolloin palvelimen toiminta ei keskeydy muuta liikennettä haittaavasti esimerkiksi verkon ruuhkautuessa.
+
+Sokettikerroksen päälle toteutettiin vielä yksinkertainen sovellusprotokollakohtaisen kommunikaation geneerinen rajapintakerros (\path{StreamProtocol}, \path{ClientProtocol}). Antamalla sovellusprotokollan itsenäisesti periä ja toteuttaa tämän rajapinnan rutiinit, voidaan sokettitapahtumia sekä tiedonsiirtoa hallinnoiva komponentti toteuttaa täysin itsenäisesti esimerkiksi HTTP:n kuvaamista kommunikaatiosäännöistä. Rajapinnan taustalla toimii tilakone, joka muun muassa määrittelee missä vaiheessa siirrytään lähettämisen tai vastaanottamisen tilaan, tai missä vaiheessa on dataa siirretty riittävästi. Samalla kommunikaatiokerros myös läpinäkyvästi määrittelee itse lähetettävän datan, ts. sen lähteen (esim. lukemalla tiedostoa, tai lähettämällä suoraan muistista). Jakamalla tiedonsiirto sekä sovellusprotokolla erikseen omiin komponentteihinsa, on palvelinohjelmisto tulevaisuudessa helppo laajentaa esimerkiksi FTP-protokollaan hyödyntämällä paljon jo olemassa olevaa alemman tason koodia.
+
+Palvelimen konfigurointi suoritetaan dynaamisesti Python-skriptillä. Skripti määrittelee palvelin- sekä asiakaskohtaiset luokat sekä niiden instanssit (toteuttamalla \path{ServerInterface} sekä \path{ClientInterface} luokat, jotka skriptille näkyvät \path{httpServer} ja \path{httpClient} nimillä). Palvelimen käynnistyessä suoritetaan käyttäjän kirjoittama palvelinluokan rutiini asetusten, kuten nimien sekä portin, määrittämiseen. Palvelinluokan tulee myös hyväksyä uudet yhteydet, sekä jokaiselle uudelle yhteydelle palauttaa uusi asiakasluokan instanssi. Asiakasluokka määrittelee pyyntökohtaiset asetukset, kuten www-juuripolun, pääsyn eri resursseihin sekä useita muita yksityiskohtia pyynnön parametreja hyödyntäen. Esimerkkejä tästä löytyy käyttöohjeesta. Pythonin integroinnissa käytettiin avuksi Boost.Python-kirjastoa. Kirjastolla helpotettiin muun muassa ohjelmakoodin muuttujien sitomista Pythonin vastaaviin objekteihin, sekä Python-luokkien menetelmien abstraktoimista.% natiiville koodille.
+
+HTTP-komponentin tehtävänä on totetuttaa kommunikaatiokerroksen rajapinnat, käsitellä pyyntö sekä valmistella tätä vastaava resurssi lähetystä varten. Tilakoneen ensimmäisessä tilassa palvelin odottaa pyyntöä asiakkaalta. Vastaanottaminen voidaan lopettaa, kun vastaanotetaan ensimmäinen HTTP-standardin mukainen kaksois-CRLF. Pyyntö käsitellään, jonka aikana suoritetaan myös konfiguraatioskripti. Tämän jälkeen voidaan käyttäjän asetusten mukaisesti valmistella vastaus sekä pyydetty resurssi lähetettäväksi, mikäli se on mahdollista. Uudeksi tilaksi tulee tämän jälkeen lähetystä vastaava tila, ellei POST-pyynnön tapauksessa vastaanottamista tule jatkaa. Lähettämisen päätteeksi voidaan yhteystilasta riippuen alustaa asiakastietue alkuperäiseen tilaansa, ja odottaa sitten uutta pyyntöä (ellei se ole jo aiemmin vastaanotettu).
+
+Lisäominaisuutena palvelin tukee CGI/1.1 protokollaa dynaamisen nettisisällön esittämiseen. Tämä on yksinkertainen vaihtoehto HTML preprosessorin käytön mahdollistamiseen. Kun käyttäjä on asetuksilla ohjeistanut pyydetyn resurssin suorittamista preprosessorilla, käynnistetään tätä varten erikseen käyttäjän valitsema prosessi. Prosessille syötetään mahdollinen POST-data (vielä vastaanottamisen tilassa), jonka jälkeen voidaan lähetystilassa suoraan lukea prosessin tuloste asteittain lähetettäväksi. Preprosessorin käyttöön on parempia vaihtoehtoja, joista yksi mainitaan myöhemmin jatkokehitysohjeen yhteydessä.
+
+Tarkemmin järjestelmän toimintaa on kommentoituna lähdekoodiin. Ohjelman toteutus aloitettiin monisäikeisyys mielessä. Tätä varten on enemmän työtä vaativien sokettitapahtumien käsittelyyn käytössä erillinen työjono. Kun kaikki tapahtumat on käsitelty, voidaan työjonosta suorittaa asiakkaan käsittelyyn vaadittuja tehtäviä rinnakkain. Rinnakkaistaminen on toteutettu Intelin \emph{tbb} kirjaston \emph{flow graph} -toiminnallisuudella. Monisäikeisyys on kuitenkin jäänyt lähinnä kokeelliselle tasolle valinnaiseksi, ensisijaisesti Pythonin rinnakkaistamiseen liittyvien rajoitteiden vuoksi. Myös tästä lisää seuraavassa osiossa.
+
+\section{Oman työn arviointi}
+Projektin alkuperäiset tavoitteet saavutettiin varsin onnistuneesti. Tavoitteiksi toteutukselle annettiin ensisijaisesti palvelimen toiminnan vakaus sekä keskeytymättömyys, nopeus, sekä joustavat konfigurointimahdollisuudet. Uskon myös jatkokehityksen kannalta varsinaisen koodipuolen olevan kutakuinkin hallittavissa, mahdollistaen helpon toiminnallisuuden laajentamisen.
+
+Voidaan kuitenkin ottaa tiettyjä toteutuksen ratkaisuja kriittisemmin tarkasteltavaksi. Ensimmäinen kysymys lienee Pythonin soveltuvuus käytössä olevaan tarkoitukseen. Ratkaisu toimii hyvin, mutta osa suunnitteluvaiheen jälkeen ilmi tulleista Pythonin rajoitteista haittasi alkuperäisen suunnitelman toteuttamista. Alkuperäisessä suunnitelmassa monisäikeisyyden tuoma mahdollinen nopeuslisä suurissa kuormissa oli suuresti korostettu. Alunperin kuviteltiin, että Python tukisi riittävästi rinnakkaistamista, vähintäänkin useamman samanaikaisen kontekstin muodossa. Tosiasiassa Python globaalien tilojensa vuoksi tukee vain alkeellista moniajoa, joka ei todellisuudessa kykene kunnolla hyödyntämään useampaa prosessoriydintä. Asia tuli nopeasti selville, mutta Pythonia ei kuitenkaan hylätty tämän vuoksi. Pythonin suurimpiin etuihin kuuluu mm. aloittelijalle helppo syntaksi, sekä järjestelmään asennettujen moduulien lataus alla olevasta ohjelmasta riippumatta. Yksisäikeisyyden vuoksi Python jäi kuitenkin muuten rinnakkaistetussa prosessissa pullonkaulaksi, eikä monisäikeisyys tuonut merkittäviä eroja.
+
+Toinen ongelma koskee yksinkertaisen palvelimen tapauksessa koko monisäikeisyyden tarpeellisuutta yleensäkkin. Asiakaskohtainen enimmäistyömäärä jäi odotettua pienemmäksi. Huomioiden rinnakkaistamisen tuoman skedulerin aiheuttama lisätyö, voidaan arvella olisiko rinnakkaistaminen pienellä työmäärällä tuonut mitään etuja, vaikka Pythonia ei olisi ollut ollenkaan. Myös poistamalla nyt käytössä oleva työjono, ja käsittelemällä asiakkaat heti sokettitapahtuman sattuessa, olisi ehkä saatu asiakaskohtaista suoritusaikaa alemmaksi. Osittain ehkä koko rinnakkaistamisen alkuperäinen idea oli vähentää skriptimoottorin tuomaa viivästystä ajamalla useita konfiguraatioita eri asiakkaille samanaikaisesti.
+
+Testausta tehtiin pääosin eri nettiselaimilla. Pyyntöjä tehtiin myös manuaalisesti telnetillä tai valmiiksi kirjoittamalla niitä netcatille. Myös virheellisiä ja mahdollisesti palvelimen toimintaa haittaavia pyyntöjä kokeiltiin jossain määrin, tavoitteena saada palvelin kaatumaan tai muuten käyttäytymään viallisesti. Muutamissa testeissä ei havaittu ongelmia, tosin näitä pitäisi tehdä huomattavasti enemmän. Rasituksen sietoa testattiin siege-testiohjelmalla. Suurissa rasituksissa osaan aikaisemmin tehdyistä pyynnöistä ei pystytty vastaamaan tyydyttävässä ajassa toisinaan uusien yhteyksien ohittaessa nämä tapahtumajonossa. Tilanne olisi luultavasti kuitenkin korjattavissa jollakin tavalla manuaalisesti priorisoimalla tapahtumia niiden aikaleiman mukaisesti. Positiivista lienee kuitenkin että yhtään häviikkiä pyyntöihin vastaamisessa ei muodostunut.
+
+Aikataulu ei täysin vastannut alkuperäistä, vaikka projekti saatiinkin ajoissa valmiiksi. Suurin osa työstä saatiin tehtyä jo syksyllä, kun muista opinnoista vapaata aikaa oli enemmän. Keväällä ei muutamaa lisäystä lukuunottamatta tehty merkittävää edistystä. Alkuperäisessä ehdotuksessa esitettiin myös karkeasti järjestys eri toiminnallisuuksien toteutukseen. Tästäkin on myös jonkin verran poikettu, esimerkiksi oli järkevämpää toteuttaa POST vasta CGI:n jälkeen. Asioita nopeutti melko hyvä valmiiksi kerätty käsitys HTTP:n toiminnasta. Oman ohjelmointiharrastukseni lisäksi relevantteja asioita on päässyt harjoittelemaan yliopiston kursseilla, joista voidaan ensisijaisesti mainita tietoverkot sekä nyt työn alla oleva sovellusprotokollien kurssi. Näistä esimerkiksi tietoverkkojen kurssi on tarjonnut tässäkin työssä hyödyllistä ymmärrystä miten vaikka TCP käyttäytyy sokettien alla missäkin tilanteessa.
+
+\section{Työssä käytetyt lähteet}
+Kehityksen aikana turvauduttiin lähinnä HTTP:n RFC-dokumentteihin sekä Linuxin manuaalisivuihin sokettien ja notifikaatioiden käyttöön. Lähdeviittauksia tehdään alla olevan listan lisäksi tarkemmin varsinaisen koodin seassa.
+\begin{itemize}
+	\item cplusplus reference, \url{http://www.cplusplus.com/reference/}
+	\item IETF RFC, \url{https://tools.ietf.org/html/} (HTTP/1.1, CGI/1.1)
+	\item linux man pages
+	\item Python 3.5 documentation, \url{https://docs.python.org/3.5/}
+	\item Boost.Python documentation, \url{http://www.boost.org/doc/libs/1_63_0/libs/python/doc/html/index.html}
+	\item Intel Threading Building Blocks, \url{https://www.threadingbuildingblocks.org/documentation}
+	\item php, mm. \url{http://php.net/manual/en/install.unix.commandline.php}
+	\item stackoverflow
+\end{itemize}
+
+\section{Ylläpito ja jatkokehitys}
+Ylläpito käyttäjän puolesta rajoittuu lähinnä päivitysten tarkistamiseen sekä käyttäjän omien tarpeiden mukaiseen sivustojen ja konfiguraatioiden hallintaan. Tämän lisäksi ohjelmisto on itse käännettävä lähdekoodeista järjestelmän kanssa parhaan mahdollisen yhteensopivuuden saavuttamiseksi. Bugikorjaukset ja muut ohjelmistoon liittyvät ongelmat ovat kehittäjän vastuulla. Päivitykset käyttäjä voi tarkistaa päivittämällä paikallisen repositorinsa ja tämän jälkeen kääntämällä ohjelma uudestaan.
+
+Ohjelman jatkokehitykseen on runsaasti ideoita. Toteutus on tällä hetkellä suhteellisen minimaalinen, ja vielä toteuttamattomien ominaisuuksien listalle mahtuu myös yksinkertaisia asioita. Alla on listattuna muutama oleellinen asia.
+\begin{itemize}
+	\item Käyttäjän määrittelemät virhesivut (vähintään 400+ koodeille). Tällä hetkellä virhesivut generoidaan sisäisesti automaattisesti, eikä tuotetut sivut todennäköisesti sovellu sivuston teemaan. Virhesivujen käsittelyn tulisi toimia kuten tavanomaisenkin sisällön, eli myös CGI:n kuuluisi toimia. On mahdollista että virhe havaitaan myöhäisessä vaiheessa osana vastauksen generointia. Tämän vuoksi voi olla hyvä aloittaa vastauksen käsittely kokonaan uudestaan sillä erolla, että pyydetty resurssi muutetaan asiakkaalle huomaamattomasti virhetilanteen resurssiin.
+	\item Käyttäjän määrittelemät indeksisivut. Mahdolliset kandidaatit (index.html, .htm, jne) ovat kaikki muuttumattomasti koodissa määritetty, luultavasti jopa väärässä prioriteettijärjestyksessä. Tällä hetkellä toinen vaihtoehto on kääntää ohjelma \path{USE_CUSTOMDIRINDEX}-lipulla, jolloin käyttäjä voi antaa yhden mukautetun tiedostonimen \path{indexfile}-asetuksella (kun \path{index=True}). Tässä tapauksessa käyttäjä joutuisi kuitenkin skriptaamaan käsittelyn eri hakemistojen mahdollisesti eri indeksitiedostonimille.
+	\item fastcgi. Perinteinen CGI-toteutus on tehoton ja haaskaa resursseja luomalla uusia prosesseja jokaiselle pyynnölle erikseen. Vaihtoehdoksi voisi tutkia esim. fastcgi:n mukaista toteutusta.
+	\item SSL/TLS. Toteutukseen voidaan käyttää OpenSSL-kirjastoa. Salauskerrosta lisätessä pitää tosin ottaa huomioon satunnaiset kahdensuuntaiset viestittelyt esimerkiksi lähetyksen aikana. Kuinka tämä integroidaan yhteensopivaksi sokettien tapahtumarajapinnan kanssa? Salauksen tulisi olla vaihtoehtoinen, joten voidaan ehkä kehittää vielä erillinen alimman verkkokoodin abstraktio.
+	\item CGI + persistent connection. Koska CGI-ohjelman generoiman sivun pituus ei ennalta ole tiedossa ja koska tuloste luetaan suoraan lähetettäväksi, ei Content-Length -otsaketta ole mahdollista valmistella. Tätä varten voisi tulostetta puskuroida muistiin tietyn ennalta asetuksissa määritetyn koon verran. Toteutus voitaisiin integroida osaksi nykyistä mekanismia, joka vaaditaan joka tapauksessa Status-otsakkeen lukemiseen sekä lähetettävän pakettikoon hallintaan. Jos koon raja-arvo ylitetään, tehdään yhteystilasta automaattisesti sulkeutuva. Vaihtoehtoisesti voidaan Statuksen lisäksi tarkistaa sisältääkö tuloste itse jo valmiiksi Content-Length -otsakkeen.
+	\item Yhteyden aikakatkaisu käyttäjän määrittämällä viiveellä. Tämä on helppo toteuttaa lisäämällä ajastimet sekä niiden tarkistus.
+	\item Paranneltu hakemistolistaus. Nykyisen listauksen toteutus on hyvin alustava, ja generoitu sisältö rumaa. Tähän voisi vähintään lisätä aakkosellisen järjestämisen, sekä mahdollisesti eri tiedostotyyppien ikonit.
+	\item Paranneltu URL-dekoodaus. Nykyinen dekooderi tekee vähimmäistyömäärän, eikä tiettävästi ole riittävä kaikissa standardin määrittämissä tapauksissa. Lisäksi merkistötuen tulisi olla nykyistä parempi.
+	\item Basic Authentication. Jos on tarvetta, tämä on myös hyvin yksinkertainen lisäys. Toiminnosta voi olla hyötyä kun halutaan suojata staattista, ei-suoritettavaa sisältöä. Asiakkaan antamat kirjautumistunnukset voidaan tarkistaan konfiguraatioskriptissä. Toiminnon ohjaamiseen voidaan ottaa käyttöön uusi \path{httpClient}-luokan asetus, kuten \path{auth} (bool), jolle \path{True} vihjaa 401 vastauskoodiin ja \path{False} onnistuneeseen tunnistautumiseen tai suojaamattomaan resurssiin (200 OK).
+\end{itemize}
+
+\section{Yhteenveto}
+Työssä toteutettu HTTP palvelinprojekti saatiin onnistuneesti tavoitteiden mukaiseen päätökseen. Aihe työlle oli vapaasti valittu. Suunnittelun perusteiksi otettiin eri kerrosten abstraktiot, sekä muun muassa tiettyjen eri komponenttien toimintojen riippumattomuus toisistaan. Tuloksen palvelin on kevyt, monipuolisesti konfiguroitavissa sekä vakaasti toimiva. Nopeustestejä ei tehty, mutta suuressa rasituksessa satunnaista jonotusviivettä lukuunottamatta myös raskaat, paljon kuvia sisältävät sivustot latautuivat rivakasti. Tuettuna ovat HTTP/1.1 kannalta välttämättömät standardit, sekä jonkin verran myös ylimääräistä. Tulevaisuudessa mikäli HTTP tukea laajennetaan, voi olla hyvä vielä tarkistaa perustoteutusten standardien noudattaminen. Lisäksi olisi erittäin tarpeellista perusteellisesti etsiä ja korjata haavoittuvuuksia turvallisuuden maksimoimiseksi.
+
+Kaikkiaan työ on ollut opettavainen. Vaikka itse kielen koodausta ei enempää opittukkaan, on oppia kuitenkin tullut runsaasti erityisesti ainakin eräänlaisen palvelimenohjelmiston suunnittelussa. Lisäksi aiempaa paremmin tulivat tutuiksi myös käyttöjärjestelmän eri verkkorajapinnat, nimenomaan soketit sekä ainakin yksi notifikaatiorajapinta. Erittäin mielenkiintoista olisi ollut vielä salauskerroksen integrointi. Vaikka varsinaista salaustekniikkaa ei valmiin kirjaston integroinnin aikana pahemmin opita, olisi silti palvelimen toteutuksen kannalta mielenkiintoista tutkia ja ratkaista tilakoneen vaatimia muutoksia palvelimen edelleen keskeytymättömän toiminnan varmistamiseksi.
+
+\end{document}
