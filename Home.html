@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<!-- saved from url=(0022)http://localhost:6419/ -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <title>Home.md - Grip</title>
+  <link rel="icon" href="http://localhost:6419/__/grip/static/favicon.ico">
+  <link rel="stylesheet" href="./Home_files/frameworks-5b61aadc846f0818981ceec31b49c475fb084c163fdec5efbc2c21ef539092a9.css">
+  <link rel="stylesheet" href="./Home_files/github-573d43f3aa1e42093955cb479bbd9cb8843dbd93540b17237e9323bda25ff047.css">
+  <link rel="stylesheet" href="./Home_files/site-f4fa6ace91e5f0fabb47e8405e5ecf6a9815949cd3958338f6578e626cd443d7.css">
+  <link rel="stylesheet" href="./Home_files/octicons.css">
+  <style>
+    /* Page tweaks */
+    .preview-page {
+      margin-top: 64px;
+    }
+    /* User-content tweaks */
+    .timeline-comment-wrapper > .timeline-comment:after,
+    .timeline-comment-wrapper > .timeline-comment:before {
+      content: none;
+    }
+    /* User-content overrides */
+    .discussion-timeline.wide {
+      width: 920px;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div id="preview-page" class="preview-page" data-autorefresh-url="/__/grip/refresh/">
+
+    
+
+      <div role="main" class="main-content">
+        <div class="container new-discussion-timeline experiment-repo-nav">
+          <div class="repository-content">
+            <div id="readme" class="readme boxed-group clearfix announce instapaper_body md">
+              
+                <h3>
+                  <span class="octicon octicon-book"></span>
+                  Home.md
+                </h3>
+              
+              <article class="markdown-body entry-content" itemprop="text" id="grip-content">
+                <h2>
+<a id="user-content-building" class="anchor" href="http://localhost:6419/#building" aria-hidden="true"><span aria-hidden="true" class="octicon octicon-link"></span></a>Building</h2>
+
+<p>Only Linux on x86_64 is officially supported. To build the server, follow the instructions below.</p>
+
+<ol>
+<li>
+<p>Install or build the required dependencies:</p>
+
+<ul>
+<li>python 3.4 (or more recent)</li>
+<li>boost-python</li>
+<li>intel-tbb</li>
+<li>git</li>
+<li>cmake</li>
+</ul>
+
+<p><strong>arch</strong>:</p>
+
+<div class="highlight highlight-source-shell"><pre>$ sudo pacman -S git cmake boost intel-tbb</pre></div>
+
+<p><strong>fedora 25</strong>:</p>
+
+<div class="highlight highlight-source-shell"><pre>$ sudo dnf install gcc-c++ cmake boost boost-python3 boost-python3-devel tbb tbb-devel python3 python3-devel</pre></div>
+
+<p><strong>ubuntu 16.04 LTS</strong>:</p>
+
+<div class="highlight highlight-source-shell"><pre>$ sudo apt-get install git cmake libboost-python-dev libtbb2 libtbb-dev python3-dev</pre></div>
+</li>
+<li>
+<p>Clone the repository:</p>
+
+<div class="highlight highlight-source-shell"><pre>$ git clone https://github.com/jaelpark/tighttpd.git
+$ <span class="pl-c1">cd</span> tighttpd</pre></div>
+</li>
+<li>
+<p>Create a build directory. For example:</p>
+
+<div class="highlight highlight-source-shell"><pre>$ mkdir build-release
+$ <span class="pl-c1">cd</span> build-release</pre></div>
+</li>
+<li>
+<p>This project uses Cmake to configure itself. Assuming that the build location was created as above, a default configuration can be prepared by typing</p>
+
+<div class="highlight highlight-source-shell"><pre>$ cmake ..</pre></div>
+
+<p>Given no additional options, a minimal single-threaded version will be built. To enable the experimental multithreading,
+one can type</p>
+
+<div class="highlight highlight-source-shell"><pre>$ cmake -DUSE_MT=ON ..</pre></div>
+
+<p>Note that the multithreading currently brings little to no benefit due to only one supported global python context.</p>
+</li>
+<li>
+<p>Build the project by typing</p>
+
+<div class="highlight highlight-source-shell"><pre>$ make -j</pre></div>
+</li>
+</ol>
+
+<h2>
+<a id="user-content-features" class="anchor" href="http://localhost:6419/#features" aria-hidden="true"><span aria-hidden="true" class="octicon octicon-link"></span></a>Features</h2>
+
+<p>Current set of features consists of</p>
+
+<ul>
+<li>A necessary subset of HTTP/1.1 features</li>
+<li>Concurrent HEAD, GET and POST requests</li>
+<li>CGI/1.1 interface</li>
+<li>Persistent connections</li>
+<li>Request pipelining</li>
+<li>Conditional requests</li>
+<li>Directory listing and index pages</li>
+<li>Automatic generation of relevant error pages</li>
+<li>Automatic 303 referring on suitable conditions (/dir -&gt; /dir/)</li>
+<li>Request specific conditional configurations</li>
+</ul>
+
+<h2>
+<a id="user-content-usage" class="anchor" href="http://localhost:6419/#usage" aria-hidden="true"><span aria-hidden="true" class="octicon octicon-link"></span></a>Usage</h2>
+
+<p>Server configuration is done using a python script. After successfully hosting a server, a user defined subroutine is executed for each incoming HTTP request. This allows for detailed access and response configuration based on the client's identity and request parameters.</p>
+
+<p>The general structure of the configuration script is as follows:</p>
+
+<div class="highlight highlight-source-python"><pre><span class="pl-c"><span class="pl-c">#</span>import the server module</span>
+<span class="pl-k">import</span> tighttpd
+
+<span class="pl-c"><span class="pl-c">#</span>client class</span>
+<span class="pl-k">class</span> <span class="pl-en">Client</span>(<span class="pl-e">tighttpd</span>.<span class="pl-e">httpClient</span>):
+    <span class="pl-k">def</span> <span class="pl-en">setup</span>(<span class="pl-smi"><span class="pl-smi">self</span></span>): <span class="pl-c"><span class="pl-c">#</span>run for each HTTP request</span>
+        <span class="pl-c"><span class="pl-c">#</span>... client setup</span>
+
+<span class="pl-c"><span class="pl-c">#</span>server class</span>
+<span class="pl-k">class</span> <span class="pl-en">Server</span>(<span class="pl-e">tighttpd</span>.<span class="pl-e">httpServer</span>):
+    <span class="pl-k">def</span> <span class="pl-en">setup</span>(<span class="pl-smi"><span class="pl-smi">self</span></span>): <span class="pl-c"><span class="pl-c">#</span>run once at the startup</span>
+        <span class="pl-c"><span class="pl-c">#</span>... server setup</span>
+
+    <span class="pl-k">def</span> <span class="pl-en">accept</span>(<span class="pl-smi"><span class="pl-smi">self</span></span>): <span class="pl-c"><span class="pl-c">#</span>run for each new connection</span>
+        <span class="pl-k">return</span> Client(); <span class="pl-c"><span class="pl-c">#</span>create a client instance</span>
+
+s <span class="pl-k">=</span> Server(); <span class="pl-c"><span class="pl-c">#</span>create the server class instance</span>
+tighttpd.create(s); <span class="pl-c"><span class="pl-c">#</span>initialize the server based on this configuration</span></pre></div>
+
+<p>On server class 'setup()', one may define the server specific parameters, such as the listening port, name and possibly in the future additional options such as whether to use TLS etc. On 'accept()', a client instance should be created and returned for a new connection. The actual client configuration is handled in a client class and its corresponding 'setup()' run for each new request (one or more on persistent connections). The configuration includes the root directory, mimetype, CGI binaries, index/listing options and such. Request details and parameters are provided as class properties. Complete listing of possible options will be given next.</p>
+
+<p>Configuration variables:</p>
+
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Type</th>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>port</td>
+<td>int,<em>rw</em>
+</td>
+<td>Server listen port number.</td>
+<td>8080</td>
+</tr>
+<tr>
+<td>name</td>
+<td>str,<em>rw</em>
+</td>
+<td>Name of the service given in automatically generated pages.</td>
+<td>tighttpd</td>
+</tr>
+<tr>
+<td>root</td>
+<td>str,<em>rw</em>
+</td>
+<td>www root directory corresponding the '/' location.</td>
+<td><em>cwd</em></td>
+</tr>
+<tr>
+<td>resource</td>
+<td>str,<em>rw</em>
+</td>
+<td>Path to the requested resource, relative to root directory. May be altered for silent redirects.</td>
+<td><code>client defined</code></td>
+</tr>
+<tr>
+<td>mimetype</td>
+<td>str,<em>rw</em>
+</td>
+<td>Mimetype that will be given to the client.</td>
+<td>application/octet-stream</td>
+</tr>
+<tr>
+<td>deny</td>
+<td>bool,<em>rw</em>
+</td>
+<td>Deny the access (HTTP 403)</td>
+<td>False</td>
+</tr>
+<tr>
+<td>cgi</td>
+<td>bool,<em>rw</em>
+</td>
+<td>If enabled, a separately defined CGI binary will be executed for this particular request.</td>
+<td>False</td>
+</tr>
+<tr>
+<td>cgibin</td>
+<td>str,<em>rw</em>
+</td>
+<td>Name of the CGI/1.1 binary.</td>
+<td><code>undefined</code></td>
+</tr>
+<tr>
+<td>cgiarg</td>
+<td>str,<em>rw</em>
+</td>
+<td>Arguments to be provided for the CGI binary. This may include the name of the resource, if necessary. At the very least the name of the executable should be included.</td>
+<td><code>undefined</code></td>
+</tr>
+<tr>
+<td>index</td>
+<td>bool,<em>rw</em>
+</td>
+<td>Locate the index file (index.html etc), if the request URI points to a directory.</td>
+<td>False</td>
+</tr>
+<tr>
+<td>indexfile</td>
+<td>str,<em>rw</em>
+</td>
+<td>Name of the directory index file. Requires compile option USE_CUSTOMDIRINDEX=ON, otherwise a predefined priority list will be used.</td>
+<td>index.html</td>
+</tr>
+<tr>
+<td>listing</td>
+<td>bool,<em>rw</em>
+</td>
+<td>Send directory listing, if no valid index file was found.</td>
+<td>False</td>
+</tr>
+<tr>
+<td>host</td>
+<td>str,<em>r</em>
+</td>
+<td>Host given by the client.</td>
+<td><code>client defined</code></td>
+</tr>
+<tr>
+<td>uri</td>
+<td>str,<em>r</em>
+</td>
+<td>Original, encoded request URI.</td>
+<td><code>client defined</code></td>
+</tr>
+<tr>
+<td>referer</td>
+<td>str,<em>r</em>
+</td>
+<td>Referer given by the client.</td>
+<td><code>client defined</code></td>
+</tr>
+<tr>
+<td>address</td>
+<td>str,<em>r</em>
+</td>
+<td>Client IP address.</td>
+<td><code>client defined</code></td>
+</tr>
+<tr>
+<td>accept</td>
+<td>str,<em>r</em>
+</td>
+<td>Client accepted media ranges and parameters.</td>
+<td><code>client defined</code></td>
+</tr>
+<tr>
+<td>accept_encoding</td>
+<td>str,<em>r</em>
+</td>
+<td>Client accepted encoding.</td>
+<td><code>client defined</code></td>
+</tr>
+<tr>
+<td>accept_language</td>
+<td>str,<em>r</em>
+</td>
+<td>Client accepted language ranges.</td>
+<td><code>client defined</code></td>
+</tr>
+</tbody>
+</table>
+
+<p>Inside the configuration script, one or more servers may be defined and hosted. For each class, at least one class instance must be created. This instance is then given to tighttpd.create(), which will handle the hosting.</p>
+
+<p>To run the server with a specific configuration, type</p>
+
+<div class="highlight highlight-source-shell"><pre>$ ./tighttpd <span class="pl-k">&lt;</span>config.py<span class="pl-k">&gt;</span></pre></div>
+
+<p>Changes in the config require the server to be restarted.</p>
+
+<h2>
+<a id="user-content-examples" class="anchor" href="http://localhost:6419/#examples" aria-hidden="true"><span aria-hidden="true" class="octicon octicon-link"></span></a>Examples</h2>
+
+<p>Minimal server setup, serving html pages and images. Directory listing will be enabled for /files/* URI. Dot segments and encoding are automatically parsed before any configuration.</p>
+
+<div class="highlight highlight-source-python"><pre><span class="pl-k">import</span> tighttpd
+<span class="pl-k">import</span> os
+
+<span class="pl-c"><span class="pl-c">#</span>dictionary for the mimetypes</span>
+mimetypes <span class="pl-k">=</span> {
+    <span class="pl-c"><span class="pl-c">#</span>common text</span>
+    <span class="pl-s"><span class="pl-pds">"</span>.html<span class="pl-pds">"</span></span>:<span class="pl-s"><span class="pl-pds">"</span>text/html<span class="pl-pds">"</span></span>,
+    <span class="pl-s"><span class="pl-pds">"</span>.htm<span class="pl-pds">"</span></span>:<span class="pl-s"><span class="pl-pds">"</span>text/html<span class="pl-pds">"</span></span>,
+    <span class="pl-s"><span class="pl-pds">"</span>.css<span class="pl-pds">"</span></span>:<span class="pl-s"><span class="pl-pds">"</span>text/css<span class="pl-pds">"</span></span>,
+    <span class="pl-s"><span class="pl-pds">"</span>.js<span class="pl-pds">"</span></span>:<span class="pl-s"><span class="pl-pds">"</span>application/x-javascript<span class="pl-pds">"</span></span>,
+    <span class="pl-s"><span class="pl-pds">"</span>.txt<span class="pl-pds">"</span></span>:<span class="pl-s"><span class="pl-pds">"</span>text/plain<span class="pl-pds">"</span></span>,
+    <span class="pl-c"><span class="pl-c">#</span>common images</span>
+    <span class="pl-s"><span class="pl-pds">"</span>.png<span class="pl-pds">"</span></span>:<span class="pl-s"><span class="pl-pds">"</span>image/png<span class="pl-pds">"</span></span>,
+    <span class="pl-s"><span class="pl-pds">"</span>.jpg<span class="pl-pds">"</span></span>:<span class="pl-s"><span class="pl-pds">"</span>image/jpeg<span class="pl-pds">"</span></span>,
+    <span class="pl-s"><span class="pl-pds">"</span>.jpeg<span class="pl-pds">"</span></span>:<span class="pl-s"><span class="pl-pds">"</span>image/jpeg<span class="pl-pds">"</span></span>,
+    <span class="pl-s"><span class="pl-pds">"</span>.gif<span class="pl-pds">"</span></span>:<span class="pl-s"><span class="pl-pds">"</span>image/gif<span class="pl-pds">"</span></span>
+    <span class="pl-c"><span class="pl-c">#</span>add common archives, etc.</span>
+    <span class="pl-c"><span class="pl-c">#</span>...</span>
+}<span class="pl-bu">;</span>
+
+<span class="pl-k">class</span> <span class="pl-en">Client</span>(<span class="pl-e">tighttpd</span>.<span class="pl-e">httpClient</span>):
+    <span class="pl-k">def</span> <span class="pl-en">setup</span>(<span class="pl-smi"><span class="pl-smi">self</span></span>):
+        name,ext <span class="pl-k">=</span> os.path.splitext(<span class="pl-c1">self</span>.resource)<span class="pl-bu">;</span>
+        <span class="pl-k">if</span> ext <span class="pl-k">==</span> <span class="pl-s"><span class="pl-pds">"</span><span class="pl-pds">"</span></span>:
+            <span class="pl-c"><span class="pl-c">#</span>Assume html for directories (index pages). Suppose that there are no extensionless files. Alternatively,</span>
+            <span class="pl-c"><span class="pl-c">#</span>one could check this with os.path.isdir(), for example. There's no built-in property to indicate the resource</span>
+            <span class="pl-c"><span class="pl-c">#</span>being a directory, since due to some considerations this check is performed only after the configuration.</span>
+            <span class="pl-c1">self</span>.mimetype <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">"</span>text/html<span class="pl-pds">"</span></span><span class="pl-bu">;</span>
+        <span class="pl-k">else</span>:
+            <span class="pl-c"><span class="pl-c">#</span>determine the mimetype based on the file extension</span>
+            mimetype <span class="pl-k">=</span> mimetypes.get(ext)<span class="pl-bu">;</span>
+            <span class="pl-c1">self</span>.mimetype <span class="pl-k">=</span> mimetype <span class="pl-k">if</span> (mimetype <span class="pl-k">is</span> <span class="pl-k">not</span> <span class="pl-c1">None</span>) <span class="pl-k">else</span> <span class="pl-s"><span class="pl-pds">"</span>application/octet-stream<span class="pl-pds">"</span></span><span class="pl-bu">;</span>
+
+        <span class="pl-c1">self</span>.root <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">"</span>/home/user/www/<span class="pl-pds">"</span></span>; <span class="pl-c"><span class="pl-c">#</span>document root might be altered according to self.host or something</span>
+        <span class="pl-c1">self</span>.index <span class="pl-k">=</span> <span class="pl-c1">True</span>; <span class="pl-c"><span class="pl-c">#</span>enable index files</span>
+
+        <span class="pl-k">if</span> <span class="pl-c1">self</span>.resource[:<span class="pl-c1">7</span>] <span class="pl-k">==</span> <span class="pl-s"><span class="pl-pds">"</span>/files/<span class="pl-pds">"</span></span>:
+            <span class="pl-c1">self</span>.listing <span class="pl-k">=</span> <span class="pl-c1">True</span>; <span class="pl-c"><span class="pl-c">#</span>enable listing for /files/ and all the subdirectories.</span>
+
+        <span class="pl-c1">print</span>(<span class="pl-c1">self</span>.uri); <span class="pl-c"><span class="pl-c">#</span>log the request</span>
+
+<span class="pl-k">class</span> <span class="pl-en">Server</span>(<span class="pl-e">tighttpd</span>.<span class="pl-e">httpServer</span>):
+    <span class="pl-k">def</span> <span class="pl-en">setup</span>(<span class="pl-smi"><span class="pl-smi">self</span></span>):
+        <span class="pl-c1">self</span>.port <span class="pl-k">=</span> <span class="pl-c1">8080</span><span class="pl-bu">;</span>
+        <span class="pl-c1">self</span>.name <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">"</span>localhost:<span class="pl-pds">"</span></span><span class="pl-k">+</span><span class="pl-c1">str</span>(<span class="pl-c1">self</span>.port)<span class="pl-bu">;</span>
+
+    <span class="pl-k">def</span> <span class="pl-en">accept</span>(<span class="pl-smi"><span class="pl-smi">self</span></span>):
+        <span class="pl-k">return</span> Client(); <span class="pl-c"><span class="pl-c">#</span>Upon accepting a new connection, create a configuration class instance for this client</span>
+
+s <span class="pl-k">=</span> Server()<span class="pl-bu">;</span>
+tighttpd.create(s); <span class="pl-c"><span class="pl-c">#</span>create the server instance</span></pre></div>
+
+<p>Another configuration, handling PHP scripts. Some of the response headers (such as the Content-Type for mimetype) can be set directly by PHP.
+Even the response code can be altered, by emitting a 'Status' header, which the server checks afterwards.</p>
+
+<div class="highlight highlight-source-python"><pre><span class="pl-k">import</span> tighttpd
+<span class="pl-k">import</span> os
+
+mimetypes <span class="pl-k">=</span> {
+    <span class="pl-c"><span class="pl-c">#</span>common text</span>
+    <span class="pl-s"><span class="pl-pds">"</span>.html<span class="pl-pds">"</span></span>:<span class="pl-s"><span class="pl-pds">"</span>text/html<span class="pl-pds">"</span></span>,
+    <span class="pl-s"><span class="pl-pds">"</span>.htm<span class="pl-pds">"</span></span>:<span class="pl-s"><span class="pl-pds">"</span>text/html<span class="pl-pds">"</span></span>,
+    <span class="pl-s"><span class="pl-pds">"</span>.shtml<span class="pl-pds">"</span></span>:<span class="pl-s"><span class="pl-pds">"</span>text/html<span class="pl-pds">"</span></span>,
+    <span class="pl-s"><span class="pl-pds">"</span>.css<span class="pl-pds">"</span></span>:<span class="pl-s"><span class="pl-pds">"</span>text/css<span class="pl-pds">"</span></span>,
+    <span class="pl-s"><span class="pl-pds">"</span>.js<span class="pl-pds">"</span></span>:<span class="pl-s"><span class="pl-pds">"</span>application/x-javascript<span class="pl-pds">"</span></span>,
+    <span class="pl-s"><span class="pl-pds">"</span>.txt<span class="pl-pds">"</span></span>:<span class="pl-s"><span class="pl-pds">"</span>text/plain<span class="pl-pds">"</span></span>,
+    <span class="pl-c"><span class="pl-c">#</span>common images</span>
+    <span class="pl-s"><span class="pl-pds">"</span>.png<span class="pl-pds">"</span></span>:<span class="pl-s"><span class="pl-pds">"</span>image/png<span class="pl-pds">"</span></span>,
+    <span class="pl-s"><span class="pl-pds">"</span>.jpg<span class="pl-pds">"</span></span>:<span class="pl-s"><span class="pl-pds">"</span>image/jpeg<span class="pl-pds">"</span></span>,
+    <span class="pl-s"><span class="pl-pds">"</span>.jpeg<span class="pl-pds">"</span></span>:<span class="pl-s"><span class="pl-pds">"</span>image/jpeg<span class="pl-pds">"</span></span>,
+    <span class="pl-s"><span class="pl-pds">"</span>.gif<span class="pl-pds">"</span></span>:<span class="pl-s"><span class="pl-pds">"</span>image/gif<span class="pl-pds">"</span></span>
+    <span class="pl-c"><span class="pl-c">#</span>add common archives, etc.</span>
+    <span class="pl-c"><span class="pl-c">#</span>...</span>
+}<span class="pl-bu">;</span>
+
+<span class="pl-k">class</span> <span class="pl-en">Client</span>(<span class="pl-e">tighttpd</span>.<span class="pl-e">httpClient</span>):
+    <span class="pl-k">def</span> <span class="pl-en">setup</span>(<span class="pl-smi"><span class="pl-smi">self</span></span>):
+        <span class="pl-c1">self</span>.root <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">"</span>/home/user/www/<span class="pl-pds">"</span></span><span class="pl-bu">;</span>
+        <span class="pl-c1">self</span>.index <span class="pl-k">=</span> <span class="pl-c1">True</span><span class="pl-bu">;</span>
+
+        <span class="pl-c1">self</span>.cgibin <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">"</span>/usr/bin/php-cgi<span class="pl-pds">"</span></span><span class="pl-bu">;</span>
+        <span class="pl-c1">self</span>.cgiarg <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">"</span>php-cgi<span class="pl-pds">"</span></span>; <span class="pl-c"><span class="pl-c">#</span>For PHP the name of the cgi script will be given by SCRIPT_FILENAME environment variable.</span>
+
+        name,ext <span class="pl-k">=</span> os.path.splitext(<span class="pl-c1">self</span>.resource)<span class="pl-bu">;</span>
+        <span class="pl-k">if</span> ext <span class="pl-k">==</span> <span class="pl-s"><span class="pl-pds">"</span><span class="pl-pds">"</span></span>:
+            <span class="pl-c1">self</span>.mimetype <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">"</span>text/html<span class="pl-pds">"</span></span>; <span class="pl-c"><span class="pl-c">#</span>will be ignored for cgi scripts - the script should emit this header</span>
+
+            <span class="pl-k">if</span> os.path.isfile(<span class="pl-c1">self</span>.root<span class="pl-k">+</span><span class="pl-c1">self</span>.resource<span class="pl-k">+</span><span class="pl-s"><span class="pl-pds">"</span>/index.php<span class="pl-pds">"</span></span>):
+                <span class="pl-c1">self</span>.cgi <span class="pl-k">=</span> <span class="pl-c1">True</span><span class="pl-bu">;</span>
+        <span class="pl-k">else</span>:
+            mimetype <span class="pl-k">=</span> mimetypes.get(ext)<span class="pl-bu">;</span>
+            <span class="pl-c1">self</span>.mimetype <span class="pl-k">=</span> mimetype <span class="pl-k">if</span> (mimetype <span class="pl-k">is</span> <span class="pl-k">not</span> <span class="pl-c1">None</span>) <span class="pl-k">else</span> <span class="pl-s"><span class="pl-pds">"</span>application/octet-stream<span class="pl-pds">"</span></span><span class="pl-bu">;</span>
+
+            <span class="pl-k">if</span> ext <span class="pl-k">==</span> <span class="pl-s"><span class="pl-pds">"</span>.php<span class="pl-pds">"</span></span>:
+                <span class="pl-c"><span class="pl-c">#</span>Enable cgi for .php extensions. Note that this does not handle index.php for path</span>
+                <span class="pl-c"><span class="pl-c">#</span>requests. This is handled above by manually checking if such index file exists.</span>
+                <span class="pl-c1">self</span>.cgi <span class="pl-k">=</span> <span class="pl-c1">True</span><span class="pl-bu">;</span>
+
+<span class="pl-k">class</span> <span class="pl-en">Server</span>(<span class="pl-e">tighttpd</span>.<span class="pl-e">httpServer</span>):
+    <span class="pl-k">def</span> <span class="pl-en">setup</span>(<span class="pl-smi"><span class="pl-smi">self</span></span>):
+        <span class="pl-c1">self</span>.port <span class="pl-k">=</span> <span class="pl-c1">8080</span><span class="pl-bu">;</span>
+        <span class="pl-c1">self</span>.name <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">"</span>localhost:<span class="pl-pds">"</span></span><span class="pl-k">+</span><span class="pl-c1">str</span>(<span class="pl-c1">self</span>.port)<span class="pl-bu">;</span>
+
+    <span class="pl-k">def</span> <span class="pl-en">accept</span>(<span class="pl-smi"><span class="pl-smi">self</span></span>):
+        <span class="pl-k">return</span> Client()<span class="pl-bu">;</span>
+
+s <span class="pl-k">=</span> Server()<span class="pl-bu">;</span>
+tighttpd.create(s)<span class="pl-bu">;</span></pre></div>
+
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    
+
+  </div>
+  <div>&nbsp;</div>
+  </div><script>
+    function showCanonicalImages() {
+      var images = document.getElementsByTagName('img');
+      if (!images) {
+        return;
+      }
+      for (var index = 0; index < images.length; index++) {
+        var image = images[index];
+        if (image.getAttribute('data-canonical-src') && image.src !== image.getAttribute('data-canonical-src')) {
+          image.src = image.getAttribute('data-canonical-src');
+        }
+      }
+    }
+
+    function scrollToHash() {
+      if (location.hash && !document.querySelector(':target')) {
+        var element = document.getElementById('user-content-' + location.hash.slice(1));
+        if (element) {
+           element.scrollIntoView();
+        }
+      }
+    }
+
+    function autorefreshContent(eventSourceUrl) {
+      var initialTitle = document.title;
+      var contentElement = document.getElementById('grip-content');
+      var source = new EventSource(eventSourceUrl);
+      var isRendering = false;
+
+      source.onmessage = function(ev) {
+        var msg = JSON.parse(ev.data);
+        if (msg.updating) {
+          isRendering = true;
+          document.title = '(Rendering) ' + document.title;
+        } else {
+          isRendering = false;
+          document.title = initialTitle;
+          contentElement.innerHTML = msg.content;
+          showCanonicalImages();
+        }
+      }
+
+      source.onerror = function(e) {
+        if (e.readyState === EventSource.CLOSED && isRendering) {
+          isRendering = false;
+          document.title = initialTitle;
+        }
+      }
+    }
+
+    window.onhashchange = function() {
+      scrollToHash();
+    }
+
+    window.onload = function() {
+      scrollToHash();
+    }
+
+    showCanonicalImages();
+
+    var autorefreshUrl = document.getElementById('preview-page').getAttribute('data-autorefresh-url');
+    if (autorefreshUrl) {
+      autorefreshContent(autorefreshUrl);
+    }
+  </script>
+
+</body></html>
